@@ -56,7 +56,7 @@ npm test
 | Q3 | Test output | `evidence/tests.png` |
 | Q4 | Health check, 200 / 503 | `src/app/api/health/route.ts`, `evidence/health.txt` |
 | Q4 | pino, correlation ID | `src/middleware.ts`, `src/lib/route.ts`, `src/lib/logger.ts`, `evidence/logs.txt` |
-| Q4 | Deployment | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
+| Q4 | Deployment | [live site](https://campus-events-fa23-bcs-019.vercel.app), [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), `evidence/live/` |
 
 More detail: [architecture and data model](docs/ARCHITECTURE.md), [API contract and RBAC matrix](docs/API_CONTRACT.md).
 

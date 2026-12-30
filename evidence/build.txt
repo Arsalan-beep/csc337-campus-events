@@ -3,7 +3,7 @@ $ npm run build
    - Environments: .env.local
 
    Creating an optimized production build ...
- ✓ Compiled successfully in 3.5s
+ ✓ Compiled successfully in 8.6s
    Linting and checking validity of types ...
    Collecting page data ...
    Generating static pages (0/23) ...
@@ -14,30 +14,30 @@ $ npm run build
    Finalizing page optimization ...
    Collecting build traces ...
 
-Route (app)                                   Size  First Load JS  Revalidate  Expire
-┌ ○ /                                        168 B         106 kB
-├ ○ /_not-found                              139 B         103 kB
-├ ƒ /api/auth/[...nextauth]                  139 B         103 kB
-├ ƒ /api/bookings                            139 B         103 kB
-├ ƒ /api/bookings/[id]/cancel                139 B         103 kB
-├ ƒ /api/health                              139 B         103 kB
-├ ƒ /api/resources                           139 B         103 kB
-├ ƒ /api/staff/bookings/[id]/status          139 B         103 kB
-├ ƒ /dashboard                             30.3 kB         143 kB
-├ ○ /forbidden                               168 B         106 kB
-├ ○ /icon.svg                                  0 B            0 B
-├ ○ /login                                 1.06 kB         113 kB
-├ ƒ /resources                               164 B         106 kB
-├ ● /resources/[id]                          164 B         106 kB          1m      1y
-├   ├ /resources/6b354b3a8c930f9d8a238153                                  1m      1y
-├   ├ /resources/6b354b3a8c930f9d8a238154                                  1m      1y
-├   ├ /resources/6b354b3a8c930f9d8a238155                                  1m      1y
+Route (app)                                             Size  First Load JS  Revalidate  Expire
+┌ ○ /                                                  168 B         106 kB
+├ ○ /_not-found                                        139 B         103 kB
+├ ƒ /api/auth/[...nextauth]                            139 B         103 kB
+├ ƒ /api/bookings                                      139 B         103 kB
+├ ƒ /api/bookings/[id]/cancel                          139 B         103 kB
+├ ƒ /api/health                                        139 B         103 kB
+├ ƒ /api/resources                                     139 B         103 kB
+├ ƒ /api/staff/bookings/[id]/status                    139 B         103 kB
+├ ƒ /dashboard                                       30.3 kB         143 kB
+├ ○ /forbidden                                         168 B         106 kB
+├ ○ /icon.svg                                            0 B            0 B
+├ ○ /login                                           1.06 kB         113 kB
+├ ƒ /resources                                         165 B         106 kB
+├ ● /resources/[id]                                    165 B         106 kB          1m      1y
+├   ├ /resources/tech-seminar-life-after-graduation                                  1m      1y
+├   ├ /resources/web-development-bootcamp                                            1m      1y
+├   ├ /resources/machine-learning-study-circle                                       1m      1y
 ├   └ [+11 more paths]
-└ ƒ /staff                                 1.89 kB         109 kB
-+ First Load JS shared by all               103 kB
-  ├ chunks/255-7494a9ede854e6b1.js         46.6 kB
-  ├ chunks/4bd1b696-c023c6e3521b1417.js    54.2 kB
-  └ other shared chunks (total)            1.92 kB
+└ ƒ /staff                                           1.89 kB         109 kB
++ First Load JS shared by all                         103 kB
+  ├ chunks/255-7494a9ede854e6b1.js                   46.6 kB
+  ├ chunks/4bd1b696-c023c6e3521b1417.js              54.2 kB
+  └ other shared chunks (total)                      1.92 kB
 
 
 ○  (Static)   prerendered as static content

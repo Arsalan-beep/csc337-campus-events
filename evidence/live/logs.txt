@@ -1,0 +1,16 @@
+One request to the live site, traced through both Vercel projects by its correlation ID.
+
+$ curl -i -H "x-correlation-id: exam-FA23-BCS-019" https://campus-events-fa23-bcs-019.vercel.app/api/health
+HTTP/2 200
+x-correlation-id: exam-FA23-BCS-019
+
+{"status":"healthy","uptime":11,"timestamp":"2026-12-30T19:14:24.105Z","dependencies":{"api":"up"}}
+
+Vercel runtime log, website:
+{"level":30,"time":"2026-12-30T19:14:23.738Z","service":"web","correlationId":"exam-FA23-BCS-019","method":"GET","path":"/api/health","msg":"request received"}
+{"level":30,"time":"2026-12-30T19:14:24.104Z","service":"web","correlationId":"exam-FA23-BCS-019","api":"GET /api/v1/resources?page=1&limit=1","status":200,"durationMs":320,"msg":"api call finished"}
+{"level":30,"time":"2026-12-30T19:14:24.105Z","service":"web","correlationId":"exam-FA23-BCS-019","method":"GET","path":"/api/health","dependencies":{"api":"up"},"msg":"health checked"}
+{"level":30,"time":"2026-12-30T19:14:24.105Z","service":"web","correlationId":"exam-FA23-BCS-019","method":"GET","path":"/api/health","status":200,"durationMs":321,"msg":"request completed"}
+
+Vercel runtime log, booking API:
+{"level":30,"time":"2026-12-30T19:14:24.100Z","service":"booking-api","correlationId":"exam-FA23-BCS-019","method":"GET","path":"/api/v1/resources?page=1&limit=1","status":200,"durationMs":38,"msg":"api request completed"}
