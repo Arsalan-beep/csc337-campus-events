@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node --test --test-reporter=spec --test-force-exit tests/api.test.js tests/store.test.js"
+    "test": "node --test --test-reporter=spec --test-force-exit tests/api.test.js tests/store.test.js tests/blob.test.js"
   },
   "dependencies": {
     "@vercel/blob": "^3.0.1",

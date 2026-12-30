@@ -1,4 +1,4 @@
-const { BlobPreconditionFailedError, get, put } = require("@vercel/blob");
+const { BlobNotFoundError, BlobPreconditionFailedError, get, head, put } = require("@vercel/blob");
 const { setTimeout: sleep } = require("node:timers/promises");
 const { ApiError } = require("./errors");
 const { createSeed } = require("./seed-data");
@@ -18,19 +18,19 @@ class VersionConflict extends Error {}
 function createStore(driver) {
   let queue = Promise.resolve();
 
-  async function load() {
-    const current = await driver.load();
+  async function load(options) {
+    const current = await driver.load(options);
     if (current) return current;
     // First use. If another instance creates the document first, ours is refused: use theirs.
     await driver.save(createSeed(), null).catch((err) => {
       if (!(err instanceof VersionConflict)) throw err;
     });
-    return driver.load();
+    return driver.load(options);
   }
 
   async function tryUpdate(change) {
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-      const { data, version } = await load();
+      const { data, version } = await load({ forUpdate: true });
       const result = change(data); // throws an ApiError to refuse: then nothing is saved
       try {
         await driver.save(data, version);
@@ -68,13 +68,20 @@ function memoryDriver() {
   };
 }
 
-/** Production: a private file in Vercel Blob. Its ETag is the version. */
+/** Production: a private file in Vercel Blob. Its ETag is the version, needed only for updates. */
 function blobDriver(pathname = "data.json") {
   return {
-    async load() {
-      const file = await get(pathname, { access: "private", useCache: false });
-      if (!file) return null;
-      return { data: await new Response(file.stream).json(), version: file.blob.etag };
+    async load({ forUpdate = false } = {}) {
+      try {
+        // The version comes first. If somebody saves between the two reads, ours is too old and
+        // the save is refused. In the other order, their change could be overwritten.
+        const version = forUpdate ? (await head(pathname)).etag : undefined;
+        const file = await get(pathname, { access: "private", useCache: false });
+        return file && { data: await new Response(file.stream).json(), version };
+      } catch (err) {
+        if (err instanceof BlobNotFoundError) return null;
+        throw err;
+      }
     },
     async save(data, expected) {
       try {
