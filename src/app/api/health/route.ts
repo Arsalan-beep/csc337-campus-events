@@ -3,7 +3,7 @@ import { route } from "@/lib/route";
 
 export const dynamic = "force-dynamic";
 
-/** 200 when the booking API (and so its database) answers, 503 when it does not. */
+/** 200 when the booking API (and so its storage) answers, 503 when it does not. */
 export const GET = route(async (_req, { correlationId, log }) => {
   let apiStatus: "up" | "down" = "up";
   try {

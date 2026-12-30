@@ -15,7 +15,7 @@ flowchart LR
   subgraph A["Booking API (Express) on Vercel"]
     X["/api/v1/auth<br/>/api/v1/resources<br/>/api/v1/bookings"]
   end
-  D[("MongoDB Atlas")]
+  D[("Vercel Blob<br/>private store")]
   B -->|"cookie"| M
   M --> P & R & N
   P & R & N --> C
@@ -31,9 +31,9 @@ The browser never talks to the booking API and never sees the access token.
 flowchart TB
   U["Users"] -->|HTTPS| V["Vercel CDN<br/>static files, SSG and ISR pages"]
   V --> F1["Project 1: website<br/>root of the repository<br/>API_BASE_URL, NEXTAUTH_SECRET"]
-  F1 -->|HTTPS| F2["Project 2: booking API<br/>folder backend/<br/>MONGO_URI, JWT_SECRET"]
-  F2 -->|TLS| DB[("MongoDB Atlas<br/>replica set")]
-  G["GitHub repository"] -.->|"push = deploy"| F1 & F2
+  F1 -->|HTTPS| F2["Project 2: booking API<br/>folder backend/<br/>JWT_SECRET"]
+  F2 -->|HTTPS| DB[("Vercel Blob<br/>private store: data.json")]
+  G["GitHub repository"] -.->|"source of each deployment"| F1 & F2
 ```
 
 Secrets are stored only in the Vercel settings and in local env files that git ignores.
@@ -45,30 +45,46 @@ erDiagram
   USER ||--o{ RESERVATION : makes
   EVENT ||--o{ RESERVATION : has
   USER {
-    ObjectId _id PK
-    string username UK "lowercase"
+    string username PK
     string name
     string passwordHash "bcrypt, never returned"
     string role "student or staff"
   }
   EVENT {
-    ObjectId _id PK
+    string id PK
     string name
     string description
     string location
-    date startTime "index"
+    date startTime
     date endTime "after startTime"
     int totalSeats "min 1"
-    int availableSeats "0 to totalSeats"
   }
   RESERVATION {
-    ObjectId _id PK
-    ObjectId event FK "index with status"
-    ObjectId student FK "index with createdAt"
+    string id PK "UUID"
+    string eventId FK
+    string student FK "username"
     int seats "min 1"
-    string status "pending by default"
+    string status "pending at first"
+    date createdAt
   }
 ```
+
+`availableSeats` is not stored. It is `totalSeats` minus the seats of all reservations that are not cancelled, so it can never disagree with them.
+
+## Storage
+
+Events and reservations are one JSON document, `data.json`, in a private Vercel Blob store. Accounts are a fixed list in `backend/src/users.js`. Locally and in tests the same document is kept in memory.
+
+```mermaid
+flowchart LR
+  L["Load the document<br/>and its version (ETag)"] --> C{"Rule broken?"}
+  C -->|yes| E["409, nothing saved"]
+  C -->|no| S{"Save only if the<br/>version is unchanged"}
+  S -->|saved| K["201"]
+  S -->|"changed by somebody else"| L
+```
+
+Two students asking for the last seat at the same moment load the same version. Only the first save is accepted. The second one starts again, sees no seats left, and gets 409. `backend/tests/store.test.js` proves this with two servers and 20 students.
 
 ## Reservation status
 
@@ -91,21 +107,21 @@ sequenceDiagram
   participant B as Browser
   participant N as Next.js
   participant A as Booking API
-  participant D as MongoDB
+  participant D as Vercel Blob
   S->>B: Reserve 2 seats
   B->>B: show the row at once (optimistic)
   B->>N: POST /api/bookings (cookie)
   N->>N: check role, validate
   N->>A: POST /api/v1/bookings (Bearer token, correlation ID)
-  A->>D: decrease availableSeats by 2 if availableSeats >= 2
+  A->>D: load data and version
+  D-->>A: data, version 7
   alt enough seats
-    D-->>A: updated event
-    A->>D: create reservation
+    A->>D: save with the reservation, only if still version 7
+    D-->>A: saved
     A-->>N: 201
     N->>N: revalidatePath(event page)
     N-->>B: 201, refetch the list
   else not enough seats
-    D-->>A: nothing matched
     A-->>N: 409 with message
     N-->>B: 409 with message
     B->>B: remove the row, show the message

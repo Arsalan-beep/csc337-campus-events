@@ -1,14 +1,15 @@
-const { after, before, describe, test } = require("node:test");
+const { before, describe, test } = require("node:test");
 const { expect } = require("expect");
 const request = require("supertest");
 
 process.env.JWT_SECRET = "test-secret";
 process.env.LOG_LEVEL = "silent";
-process.env.MONGO_URI = process.env.TEST_MONGO_URI ?? ""; // never the real database
-process.env.MONGODB_URI = "";
+// Never the real store: without these the API keeps its data in memory.
+process.env.BLOB_STORE_ID = "";
+process.env.BLOB_READ_WRITE_TOKEN = "";
+process.env.VERCEL = "";
 
 const app = require("../src/app");
-const { connect, disconnect } = require("../src/db");
 
 const login = async (username) => {
   const res = await request(app).post("/api/v1/auth/login").send({ username, password: "pass1234" });
@@ -33,13 +34,9 @@ const createEvent = async (seats) => (await staff.post("/resources", eventBody(s
 const seatsLeft = async (id) => (await request(app).get(`/api/v1/resources/${id}`)).body.availableSeats;
 
 before(async () => {
-  await connect();
   student = as(await login("student1"));
   student2 = as(await login("student2"));
   staff = as(await login("staff1"));
-}, { timeout: 120_000 });
-after(async () => {
-  await disconnect();
 });
 
 describe("auth", () => {
@@ -74,8 +71,7 @@ describe("resources", () => {
     expect(hit.body.data.map((e) => e.name)).toEqual(["Web Development Bootcamp"]);
     expect((await request(app).get("/api/v1/resources?q=.*")).body.data).toEqual([]);
   });
-  test("unknown and malformed ids are 404", async () => {
-    expect((await request(app).get("/api/v1/resources/000000000000000000000000")).status).toBe(404);
+  test("unknown ids are 404", async () => {
     expect((await request(app).get("/api/v1/resources/abc")).status).toBe(404);
   });
   test("only staff can create", async () => {

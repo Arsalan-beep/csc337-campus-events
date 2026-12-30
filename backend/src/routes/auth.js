@@ -3,8 +3,8 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { z } = require("zod");
 const config = require("../config");
-const User = require("../models/User");
 const { ApiError } = require("../errors");
+const { findUser } = require("../users");
 const { parse } = require("../validate");
 
 const router = Router();
@@ -15,17 +15,17 @@ const credentials = z.object({
 
 router.post("/login", async (req, res) => {
   const { username, password } = parse(credentials, req.body);
-  const user = await User.findOne({ username: username.toLowerCase() }).select("+passwordHash");
+  const user = findUser(username.toLowerCase());
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
     req.log.warn({ username }, "login failed");
     throw new ApiError(401, "INVALID_CREDENTIALS", "Wrong username or password");
   }
   const accessToken = jwt.sign({ role: user.role }, config.jwtSecret, {
-    subject: user.id,
+    subject: user.username,
     expiresIn: config.jwtExpiresIn,
     algorithm: "HS256",
   });
-  res.json({ accessToken, user: { id: user.id, username: user.username, name: user.name, role: user.role } });
+  res.json({ accessToken, user: { id: user.username, username: user.username, name: user.name, role: user.role } });
 });
 
 module.exports = router;

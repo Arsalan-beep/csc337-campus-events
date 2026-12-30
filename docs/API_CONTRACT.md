@@ -46,7 +46,7 @@ Another student's reservation returns 404, not 403, so its existence is not reve
 ```json
 {
   "accessToken": "<JWT, valid for 2 hours>",
-  "user": { "id": "...", "username": "student1", "name": "Student One", "role": "student" }
+  "user": { "id": "student1", "username": "student1", "name": "Student One", "role": "student" }
 }
 ```
 
@@ -116,10 +116,10 @@ Every error has the same shape. `message` is written for the user and `details` 
 | 400 | `BAD_REQUEST` | the body is not valid JSON |
 | 401 | `UNAUTHORIZED`, `INVALID_CREDENTIALS` | no token, expired token, wrong login |
 | 403 | `FORBIDDEN` | logged in with the wrong role |
-| 404 | `NOT_FOUND` | unknown or malformed id |
+| 404 | `NOT_FOUND` | unknown id |
 | 409 | `NO_SEATS_LEFT` | the booking rule of variant 1 |
 | 409 | `INVALID_STATUS_CHANGE`, `CAPACITY_CONFLICT`, `EVENT_IN_USE` | backward status, total below reserved, deleting a reserved event |
 | 422 | `VALIDATION_ERROR`, `EVENT_STARTED` | missing or wrong fields, event already started |
-| 503 | `SERVICE_UNAVAILABLE` | the database cannot be reached |
+| 503 | `SERVICE_UNAVAILABLE`, `BUSY` | the storage cannot be reached, or too many bookings at the same moment |
 
 Every response carries `x-correlation-id`.

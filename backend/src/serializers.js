@@ -1,29 +1,25 @@
-// The public JSON shapes. Mongo internals (_id, __v, passwordHash) never leave the API.
-const resourceView = (e) => ({
-  id: String(e._id),
-  name: e.name,
-  description: e.description,
-  location: e.location,
-  startTime: e.startTime,
-  endTime: e.endTime,
-  totalSeats: e.totalSeats,
-  availableSeats: e.availableSeats,
+// The public JSON shapes.
+const { availableSeats, findEvent } = require("./booking-rules");
+const { findUser } = require("./users");
+
+const resourceView = (data, event) => ({ ...event, availableSeats: availableSeats(data, event) });
+
+function bookingView(data, booking, { withStudent = false } = {}) {
+  const { name, location, startTime, endTime } = findEvent(data, booking.eventId);
+  return {
+    id: booking.id,
+    resourceId: booking.eventId,
+    resource: { name, location, startTime, endTime },
+    seats: booking.seats,
+    status: booking.status,
+    createdAt: booking.createdAt,
+    ...(withStudent && { student: { username: booking.student, name: findUser(booking.student)?.name } }),
+  };
+}
+
+/** Newest first. */
+const bookingList = (data, bookings, options) => ({
+  data: bookings.toSorted((a, b) => b.createdAt.localeCompare(a.createdAt)).map((b) => bookingView(data, b, options)),
 });
 
-/** Needs `event` populated. `student` is included only when it is populated (staff views). */
-const bookingView = (b) => ({
-  id: String(b._id),
-  resourceId: String(b.event._id),
-  resource: {
-    name: b.event.name,
-    location: b.event.location,
-    startTime: b.event.startTime,
-    endTime: b.event.endTime,
-  },
-  seats: b.seats,
-  status: b.status,
-  createdAt: b.createdAt,
-  ...(b.student?.username && { student: { username: b.student.username, name: b.student.name } }),
-});
-
-module.exports = { resourceView, bookingView };
+module.exports = { bookingList, bookingView, resourceView };

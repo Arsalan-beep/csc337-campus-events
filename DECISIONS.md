@@ -21,6 +21,7 @@ One row per page. `evidence/build.txt` is the `next build` output that confirms 
 | The browser calls Next.js Route Handlers, not the API | The access token and `API_BASE_URL` stay on the server, no CORS is needed, and the correlation ID passes through one place. |
 | The access token is not in the session | `useSession()` exposes the session to JavaScript. It holds only the name, username and role. The token stays in the encrypted, HTTP-only cookie. |
 | The role is checked three times | Middleware (fast redirect), page or Route Handler (protects the data if the middleware is bypassed), API (the final authority). |
+| The API stores one JSON document in Vercel Blob | Little data, no extra account or password, and its version check (ETag) prevents overbooking. The limits are listed in the README. |
 | "Too many seats" is not blocked in the form | Only the API knows the real number at that moment. Its 409 message is shown next to the form. |
 | Next.js 15 | It is still maintained and uses the `middleware.ts` convention named in the exam. Next.js 16 renamed it to `proxy.ts`. |
 | Middleware runs on Node.js, not Edge | The same pino logger works in the middleware and in the Route Handlers. |

@@ -1,15 +1,4 @@
-const bcrypt = require("bcryptjs");
-const User = require("./models/User");
-const Event = require("./models/Event");
-
-// Test accounts required by the exam paper.
-const USERS = [
-  { username: "student1", name: "Student One", role: "student" },
-  { username: "student2", name: "Student Two", role: "student" },
-  { username: "staff1", name: "Staff One", role: "staff" },
-];
-const PASSWORD = "pass1234";
-
+// The events of a new, empty store. Dates count from the day it is created.
 // [name, location, days from today, start hour (UTC), length in hours, seats, description]
 const EVENTS = [
   ["Tech Seminar: Life After Graduation", "Main Auditorium", 21, 5, 3, 120, "Alumni working in software talk about first jobs, interviews and what they wish they had learned earlier."],
@@ -28,41 +17,22 @@ const EVENTS = [
   ["Blood Donation Camp", "Health Centre", 66, 4, 6, 100, "Organised with the city blood bank. Reserve a seat to avoid waiting."],
 ];
 
-/** Fills an empty database. Upserts keep it safe if two instances start together. */
-async function seedIfEmpty() {
-  if ((await User.estimatedDocumentCount()) > 0) return false;
-  await Promise.all([User.init(), Event.init()]);
+const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
-  const today = new Date();
-  await Event.bulkWrite(
-    EVENTS.map(([name, location, days, hour, hours, seats, description]) => {
-      const start = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + days, hour);
-      return {
-        updateOne: {
-          filter: { name },
-          update: {
-            $setOnInsert: {
-              description,
-              location,
-              startTime: new Date(start),
-              endTime: new Date(start + hours * 3_600_000),
-              totalSeats: seats,
-              availableSeats: seats,
-            },
-          },
-          upsert: true,
-        },
-      };
-    }),
-  );
-
-  const passwordHash = await bcrypt.hash(PASSWORD, 10);
-  await User.bulkWrite(
-    USERS.map(({ username, ...rest }) => ({
-      updateOne: { filter: { username }, update: { $setOnInsert: { ...rest, passwordHash } }, upsert: true },
-    })),
-  );
-  return true;
+function createSeed(today = new Date()) {
+  const events = EVENTS.map(([name, location, days, hour, hours, totalSeats, description]) => {
+    const start = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + days, hour);
+    return {
+      id: slug(name),
+      name,
+      description,
+      location,
+      startTime: new Date(start).toISOString(),
+      endTime: new Date(start + hours * 3_600_000).toISOString(),
+      totalSeats,
+    };
+  });
+  return { events, bookings: [] };
 }
 
-module.exports = { seedIfEmpty };
+module.exports = { createSeed };
