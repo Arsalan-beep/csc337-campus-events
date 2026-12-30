@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.next-e2e/
+.swc/
+next-env.d.ts
+*.tsbuildinfo
+playwright-report/
+test-results/
+.vercel/
+.DS_Store
+*.log
+
+# secrets: only the .env.example files are committed
+.env*
+!.env.example

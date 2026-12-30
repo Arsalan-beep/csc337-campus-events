@@ -1,0 +1,8 @@
+const pino = require("pino");
+
+module.exports = pino({
+  level: process.env.LOG_LEVEL || "info",
+  base: { service: "booking-api" },
+  timestamp: pino.stdTimeFunctions.isoTime,
+  redact: ["password", "accessToken", "authorization"],
+});

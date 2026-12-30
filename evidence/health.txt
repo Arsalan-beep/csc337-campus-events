@@ -1,0 +1,17 @@
+API running:
+
+$ curl -i http://localhost:3000/api/health
+HTTP/1.1 200 OK
+cache-control: no-store
+
+{"status":"healthy","uptime":15,"timestamp":"2026-12-30T18:20:15.317Z","dependencies":{"api":"up"}}
+
+
+API stopped:
+
+$ curl -i http://localhost:3000/api/health
+HTTP/1.1 503 Service Unavailable
+cache-control: no-store
+
+{"status":"unhealthy","uptime":17,"timestamp":"2026-12-30T18:20:16.834Z","dependencies":{"api":"down"}}
+
