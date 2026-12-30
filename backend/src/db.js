@@ -7,15 +7,17 @@ let connecting = null; // shared promise: one connection per process / serverles
 let memoryServer = null;
 
 /**
- * With no MONGO_URI (and only outside production) a throw-away MongoDB is started,
+ * MONGODB_URI is the name used by Vercel's MongoDB Atlas integration.
+ * With neither variable (and only outside production) a throw-away MongoDB is started,
  * so the project runs and can be tested without installing a database.
  */
 async function resolveUri() {
-  if (process.env.MONGO_URI) return process.env.MONGO_URI;
-  if (isProduction) throw new Error("Missing environment variable MONGO_URI");
+  const uri = process.env.MONGO_URI || process.env.MONGODB_URI;
+  if (uri) return uri;
+  if (isProduction) throw new Error("Missing environment variable MONGO_URI or MONGODB_URI");
   const { MongoMemoryServer } = require("mongodb-memory-server-core");
   logger.info("MONGO_URI is not set: starting a temporary in-memory MongoDB (first run downloads it)");
-  memoryServer = await MongoMemoryServer.create();
+  memoryServer = await MongoMemoryServer.create({ instance: { launchTimeout: 60_000 } });
   return memoryServer.getUri();
 }
 

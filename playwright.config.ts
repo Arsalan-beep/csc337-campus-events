@@ -16,7 +16,13 @@ export default defineConfig({
       cwd: "backend",
       url: `${API}/api/v1/resources`,
       timeout: 300_000, // the first run downloads MongoDB
-      env: { PORT: "4100", MONGO_URI: process.env.TEST_MONGO_URI ?? "", JWT_SECRET: "e2e-secret", LOG_LEVEL: "warn" },
+      env: {
+        PORT: "4100",
+        MONGO_URI: process.env.TEST_MONGO_URI ?? "",
+        MONGODB_URI: "",
+        JWT_SECRET: "e2e-secret",
+        LOG_LEVEL: "warn",
+      },
     },
     {
       command: "npx next build && npx next start -p 3100",

@@ -5,6 +5,7 @@ const request = require("supertest");
 process.env.JWT_SECRET = "test-secret";
 process.env.LOG_LEVEL = "silent";
 process.env.MONGO_URI = process.env.TEST_MONGO_URI ?? ""; // never the real database
+process.env.MONGODB_URI = "";
 
 const app = require("../src/app");
 const { connect, disconnect } = require("../src/db");

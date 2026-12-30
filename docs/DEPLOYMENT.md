@@ -9,6 +9,8 @@ Two Vercel projects are created from the same GitHub repository: the booking API
 3. **Network Access**: allow `0.0.0.0/0`, because Vercel has no fixed IP address.
 4. **Connect > Drivers**: copy the connection string and put the password into it.
 
+Shorter way: after step 3 below, open the API project in Vercel, then **Storage > Create Database > MongoDB Atlas**, and connect it to the project. Vercel then adds the connection string itself, as `MONGODB_URI`.
+
 The API fills the empty database with the test users and events on its first request.
 
 ## 2. GitHub
@@ -32,9 +34,9 @@ git push -u origin main
 
 | Setting | Value |
 |---|---|
-| Project Name | for example `campus-events-api` |
+| Project Name | `campus-events-api-fa23-bcs-019` |
 | Root Directory | `backend` |
-| Environment variable `MONGO_URI` | the Atlas connection string |
+| Environment variable `MONGO_URI` | the Atlas connection string (not needed with the Vercel integration) |
 | Environment variable `JWT_SECRET` | long random text |
 
 Random text can be made with:
@@ -51,6 +53,7 @@ Import the same repository a second time:
 
 | Setting | Value |
 |---|---|
+| Project Name | `campus-events-fa23-bcs-019` |
 | Root Directory | the repository root (leave it as it is) |
 | Environment variable `API_BASE_URL` | `https://<api-project>.vercel.app` |
 | Environment variable `NEXTAUTH_SECRET` | another long random text |
@@ -73,6 +76,6 @@ Then write both URLs into `README.md` and push again.
 | Problem | Reason |
 |---|---|
 | Health check says `"api":"down"` | `API_BASE_URL` is wrong, or the API project has a problem. Open its `/api/v1/resources`. |
-| API returns 503 | `MONGO_URI` is wrong, or Atlas does not allow `0.0.0.0/0`. |
+| API returns 503 | `MONGO_URI` is missing or wrong, or Atlas does not allow `0.0.0.0/0`. |
 | Login fails with a server error | `NEXTAUTH_SECRET` or `JWT_SECRET` is missing. |
 | A changed variable has no effect | Redeploy. Vercel reads variables at deployment. |
