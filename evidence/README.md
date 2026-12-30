@@ -7,4 +7,4 @@
 | `health.txt` | `/api/health` with the API running (200) and stopped (503) | `curl` |
 | `build.txt` | rendering strategy of every route | `npm run build` |
 | `screenshots/` | every page and state, light, dark and mobile | the production build, run locally |
-| `live/` | the deployed site on Vercel: pages with footer, a 409, the staff page, the health check, and the logs of one request | browser and `curl` against the live address |
+| `live/` | the deployed site on Vercel: pages with footer, a 409, a ticket that changed by itself after staff confirmed it, the staff pages, the health check, and the logs of one request | browser and `curl` against the live address |
