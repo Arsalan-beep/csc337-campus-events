@@ -26,6 +26,7 @@ const as = (token) => ({
 let student, student2, staff;
 const eventBody = (totalSeats) => ({
   name: "Test event",
+  category: "talk",
   startTime: new Date(Date.now() + 86_400_000).toISOString(),
   endTime: new Date(Date.now() + 90_000_000).toISOString(),
   totalSeats,
@@ -70,6 +71,23 @@ describe("resources", () => {
     const hit = await request(app).get("/api/v1/resources?q=bootcamp");
     expect(hit.body.data.map((e) => e.name)).toEqual(["Web Development Bootcamp"]);
     expect((await request(app).get("/api/v1/resources?q=.*")).body.data).toEqual([]);
+  });
+  test("category, available and sort narrow and order the list", async () => {
+    const list = async (query) => (await request(app).get(`/api/v1/resources?limit=100&${query}`)).body.data;
+    const careers = await list("category=career");
+    expect(careers).toHaveLength(3);
+    expect(careers.every((e) => e.category === "career")).toBe(true);
+
+    const full = await createEvent(1);
+    await student.post("/bookings", { resourceId: full.id, seats: 1 });
+    expect((await list("")).map((e) => e.id)).toContain(full.id);
+    expect((await list("available=true")).map((e) => e.id)).not.toContain(full.id);
+
+    const seats = (await list("sort=seats")).map((e) => e.availableSeats);
+    expect(seats).toEqual(seats.toSorted((a, b) => b - a));
+  });
+  test("an unknown category is 422", async () => {
+    expect((await staff.post("/resources", { ...eventBody(5), category: "party" })).status).toBe(422);
   });
   test("unknown ids are 404", async () => {
     expect((await request(app).get("/api/v1/resources/abc")).status).toBe(404);

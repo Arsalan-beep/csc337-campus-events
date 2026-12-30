@@ -1,19 +1,78 @@
 @import "tailwindcss";
 
+/* Colours are variables, so the dark theme only has to replace the values below. */
 @theme {
-  --color-canvas: #f4f6fb;
+  --color-canvas: #f3f4f9;
+  --color-surface: #ffffff;
   --color-ink: #1b1f3b;
-  --color-muted: #5a6079;
-  --color-line: #dbe0ec;
+  --color-muted: #565c78;
+  --color-line: #d8ddea;
+  --color-field: #868da8;
+  --color-nav: #1b1f3b;
   --color-brand: #2b3a8f;
-  --color-brand-dark: #1f2b6d;
+  --color-brand-strong: #1f2b6d;
+  --color-on-brand: #ffffff;
   --color-marigold: #f3a712;
-  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-seat-taken: #aab1c8;
+  --color-seat-free: #e3e7f2;
+  --color-bad: #9b1c1c;
+  --color-bad-soft: #fdf0f0;
+  --color-good: #14633a;
+  --color-good-soft: #e6f6ec;
+  --color-wait: #7a4b00;
+  --color-wait-soft: #fdf1d3;
+  --color-calm: #333f85;
+  --color-calm-soft: #e8ebfa;
+
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Figtree Variable", ui-sans-serif, sans-serif;
+
+  --animate-rise: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-nudge: nudge 0.35s ease-in-out;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  @keyframes nudge {
+    25% {
+      transform: translateX(-5px);
+    }
+    75% {
+      transform: translateX(5px);
+    }
+  }
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #11132a;
+  --color-surface: #1b1e3c;
+  --color-ink: #eef0fb;
+  --color-muted: #aab0d0;
+  --color-line: #343963;
+  --color-field: #6f76a3;
+  --color-nav: #0b0d1f;
+  --color-brand: #a9b5ff;
+  --color-brand-strong: #c6ceff;
+  --color-on-brand: #11132a;
+  --color-seat-taken: #575e8c;
+  --color-seat-free: #2c3160;
+  --color-bad: #ffb0a8;
+  --color-bad-soft: #3d1c2a;
+  --color-good: #93e2b4;
+  --color-good-soft: #143a2e;
+  --color-wait: #ffd27a;
+  --color-wait-soft: #3d3017;
+  --color-calm: #c0c9ff;
+  --color-calm-soft: #2a3166;
 }
 
 @layer base {
   html {
-    color-scheme: light;
+    scroll-behavior: smooth;
   }
   body {
     @apply bg-canvas text-ink antialiased;
@@ -23,6 +82,10 @@
   h3 {
     text-wrap: balance;
   }
+  h1,
+  h2 {
+    @apply font-display;
+  }
   :focus-visible {
     outline: 3px solid var(--color-marigold);
     outline-offset: 2px;
@@ -30,28 +93,57 @@
   button:not(:disabled) {
     cursor: pointer;
   }
+  dialog {
+    @apply m-auto w-[min(34rem,calc(100vw-2rem))] rounded-xl bg-surface p-6 text-ink shadow-2xl;
+  }
+  dialog::backdrop {
+    background: rgb(10 12 30 / 0.6);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center rounded-md px-4 py-2 font-semibold transition-colors disabled:opacity-55;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 font-semibold transition active:scale-[0.97] disabled:opacity-55 disabled:active:scale-100;
   }
   .btn-primary {
-    @apply bg-brand text-white hover:bg-brand-dark;
+    @apply bg-brand text-on-brand hover:bg-brand-strong;
   }
   .btn-quiet {
-    @apply border border-line bg-white text-ink hover:border-brand hover:text-brand;
+    @apply border border-line bg-surface text-ink hover:border-brand hover:text-brand;
+  }
+  .btn-danger {
+    @apply bg-bad text-surface hover:opacity-90;
+  }
+  .chip {
+    @apply inline-flex min-h-10 items-center rounded-full border border-line bg-surface px-4 text-sm font-semibold transition hover:border-brand aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-canvas;
   }
   .field {
-    @apply min-h-11 w-full rounded-md border border-[#8b92ab] bg-white px-3 py-2 text-ink;
+    @apply min-h-11 w-full rounded-lg border border-field bg-surface px-3 py-2 text-ink;
   }
   .field[aria-invalid="true"] {
-    @apply border-red-700;
+    @apply border-bad;
+  }
+  .label {
+    @apply mb-1.5 block font-semibold;
   }
   .panel {
-    @apply rounded-lg border border-line bg-white p-5 sm:p-6;
+    @apply rounded-xl border border-line bg-surface p-5 sm:p-6;
+  }
+  .link {
+    @apply font-semibold text-brand underline underline-offset-4;
   }
   .alert {
-    @apply rounded-md border-l-4 border-red-700 bg-red-50 px-4 py-3 text-red-900;
+    @apply rounded-lg bg-bad-soft px-4 py-3 text-bad;
   }
 }

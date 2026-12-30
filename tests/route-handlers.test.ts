@@ -1,5 +1,7 @@
 /** @jest-environment node */
 import { PATCH } from "@/app/api/staff/bookings/[id]/status/route";
+import { DELETE as deleteEvent } from "@/app/api/staff/events/[id]/route";
+import { POST as createEvent } from "@/app/api/staff/events/route";
 import { GET as health } from "@/app/api/health/route";
 import { getToken } from "next-auth/jwt";
 
@@ -40,6 +42,33 @@ describe("PATCH /api/staff/bookings/:id/status checks the role itself, without t
     loginAs("staff");
     fetchMock.mockResolvedValue(Response.json({ id: "b1", resourceId: "e1", status: "confirmed" }));
     expect((await call()).status).toBe(200);
+  });
+});
+
+describe("staff event handlers check the role themselves too", () => {
+  const create = () =>
+    createEvent(new Request("http://web.test/api/staff/events", { method: "POST", body: "{}" }), {
+      params: Promise.resolve({}),
+    });
+  const remove = () =>
+    deleteEvent(new Request("http://web.test/api/staff/events/e1", { method: "DELETE" }), {
+      params: Promise.resolve({ id: "e1" }),
+    });
+
+  it("401 for a guest and 403 for a student", async () => {
+    loginAs(null);
+    expect([(await create()).status, (await remove()).status]).toEqual([401, 401]);
+    loginAs("student");
+    expect([(await create()).status, (await remove()).status]).toEqual([403, 403]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("201 and 204 for staff", async () => {
+    loginAs("staff");
+    fetchMock.mockResolvedValueOnce(Response.json({ id: "e1" }, { status: 201 }));
+    expect((await create()).status).toBe(201);
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+    expect((await remove()).status).toBe(204);
   });
 });
 

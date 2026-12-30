@@ -1,3 +1,5 @@
+import type { Category } from "./categories";
+
 export type Role = "student" | "staff";
 export type BookingStatus = "pending" | "confirmed" | "completed" | "cancelled";
 
@@ -5,6 +7,7 @@ export type BookingStatus = "pending" | "confirmed" | "completed" | "cancelled";
 export interface Resource {
   id: string;
   name: string;
+  category: Category;
   description: string;
   location: string;
   startTime: string;
@@ -17,7 +20,7 @@ export interface Resource {
 export interface Booking {
   id: string;
   resourceId: string;
-  resource: Pick<Resource, "name" | "location" | "startTime" | "endTime">;
+  resource: Pick<Resource, "name" | "category" | "location" | "startTime" | "endTime">;
   seats: number;
   status: BookingStatus;
   createdAt: string;

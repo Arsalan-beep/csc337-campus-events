@@ -9,6 +9,14 @@ CSC337 Advanced Web Technologies, Lab Final. Variant: last digit 9, 9 mod 4 = **
 
 A Next.js frontend for the Campus Resource Booking Service, with the booking API from the midterm (corrected and moved to the exam's contract) in `backend/`.
 
+![Event page with the seat map](evidence/screenshots/04-event-seat-map.png)
+
+## What you can do
+
+- **Everyone:** search events while typing, filter by category, hide full events, sort, see a countdown and live seats, add an event to a calendar, share it, switch between light and dark.
+- **Students:** choose seats by clicking or dragging on a seat map, see the reservation at once, follow its status without reloading, cancel it.
+- **Staff:** confirm, complete and cancel reservations, search and filter them, create, change and delete events.
+
 ## Run it
 
 Needs Node.js 22.12 or newer. No database is needed: on your computer the API keeps its data in memory, so every start begins with the same sample events and no reservations.
@@ -41,17 +49,17 @@ npm test
 |---|---|---|
 | Q1 | App Router, TypeScript, Tailwind | `src/app/`, `tsconfig.json`, `src/app/globals.css` |
 | Q1 | `/`, `/resources`, `/resources/[id]`, `/dashboard` | `src/app/page.tsx`, `src/app/resources/`, `src/app/dashboard/page.tsx` |
-| Q1 | Search and pagination | `src/app/resources/page.tsx` |
+| Q1 | Search and pagination | `src/app/resources/page.tsx`, `src/components/resource-browser.tsx` |
 | Q1 | Custom 404 for an unknown id | `src/app/not-found.tsx`, `notFound()` in `src/app/resources/[id]/page.tsx` |
 | Q1 | Navigation bar, footer with name and registration number | `src/app/layout.tsx`, `src/components/nav-bar.tsx`, `src/components/footer.tsx` |
 | Q1 | SSG, ISR, SSR, Client Component, with reasons | [DECISIONS.md](DECISIONS.md), proof in `evidence/build.txt` |
 | Q2a | Bookings with TanStack Query, loading and error states | `src/hooks/use-bookings.ts`, `src/components/booking-list.tsx` |
 | Q2a | Optimistic create with rollback | `useCreateBooking` in `src/hooks/use-bookings.ts` |
-| Q2a | 409 message next to the form | `src/components/booking-form.tsx`, `evidence/screenshots/10-conflict-409.png` |
+| Q2a | 409 message next to the form | `src/components/booking-form.tsx`, `evidence/screenshots/09-conflict-409.png` |
 | Q2b | NextAuth Credentials provider, role in the session | `src/lib/auth-options.ts` |
 | Q2b | Middleware for `/dashboard` and `/staff` | `src/middleware.ts` |
-| Q2b | Role checked again on the server | `src/app/staff/page.tsx`, `src/app/api/staff/bookings/[id]/status/route.ts` |
-| Q3 | Component tests | `tests/booking-form.test.tsx`, `tests/resource-card.test.tsx` |
+| Q2b | Role checked again on the server | `src/app/staff/page.tsx`, all handlers in `src/app/api/staff/` |
+| Q3 | Component tests (the other files in `tests/` are extra) | `tests/booking-form.test.tsx`, `tests/resource-card.test.tsx` |
 | Q3 | Playwright test | `e2e/booking.spec.ts` |
 | Q3 | Test output | `evidence/tests.png` |
 | Q4 | Health check, 200 / 503 | `src/app/api/health/route.ts`, `evidence/health.txt` |
@@ -75,7 +83,7 @@ More detail: [architecture and data model](docs/ARCHITECTURE.md), [API contract 
 
 MongoDB is replaced by one JSON document in a private Vercel Blob store. The amount of data is small, it needs no separate database account, and a booking and its seats are always saved together. [Architecture](docs/ARCHITECTURE.md#storage) explains how it stays correct.
 
-Redis and Socket.IO from the midterm are not used here: the final paper does not ask for live events, Vercel functions do not keep sockets open, and Next.js ISR now caches the event pages.
+Redis and Socket.IO from the midterm are not used here. Vercel functions do not keep sockets open, so open pages ask for changes every 20 to 30 seconds instead, and Next.js ISR caches the event pages.
 
 ## Known limits
 

@@ -15,12 +15,12 @@ export function NavLinks() {
 
   const links = [
     { href: "/resources", label: "Events" },
-    ...(role === "staff" ? [{ href: "/staff", label: "Manage reservations" }] : []),
+    ...(role === "staff" ? [{ href: "/staff", label: "Manage" }] : []),
     ...(role !== "staff" ? [{ href: "/dashboard", label: "My reservations" }] : []),
   ];
 
   return (
-    <nav aria-label="Main" className="flex flex-wrap items-center gap-x-5 text-sm">
+    <nav aria-label="Main" className="order-last flex w-full flex-wrap items-center gap-x-5 text-sm sm:order-none sm:w-auto">
       {links.map(({ href, label }) => {
         const active = pathname.startsWith(href);
         return (

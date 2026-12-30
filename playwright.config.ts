@@ -24,7 +24,7 @@ export default defineConfig({
       },
     },
     {
-      command: "npx next build && npx next start -p 3100",
+      command: "npm run build && npx next start -p 3100",
       url: `${WEB}/login`,
       timeout: 300_000,
       env: {

@@ -1,7 +1,7 @@
 const { randomUUID } = require("node:crypto");
 const { Router } = require("express");
 const { z } = require("zod");
-const { findEvent, reservedSeats } = require("../booking-rules");
+const { CATEGORIES, findEvent, reservedSeats } = require("../booking-rules");
 const { ApiError } = require("../errors");
 const { requireRole } = require("../middleware/auth");
 const { bookingList, resourceView } = require("../serializers");
@@ -14,6 +14,7 @@ const isoDate = (field) => z.coerce.date(`${field} must be a date`).transform((d
 const eventFields = z
   .object({
     name: z.string("Name is required").trim().min(1, "Name is required").max(120),
+    category: z.enum(CATEGORIES, `category must be one of: ${CATEGORIES.join(", ")}`),
     description: z.string().max(2000).default(""),
     location: z.string().max(120).default(""),
     startTime: isoDate("startTime"),
@@ -28,18 +29,25 @@ function toPositiveInt(value, fallback, max) {
   return Number.isInteger(n) && n >= 1 ? Math.min(n, max) : fallback;
 }
 
+// q, page and limit are the exam's contract. category, available and sort are optional extras.
 router.get("/", async (req, res) => {
   const page = toPositiveInt(req.query.page, 1, 100_000);
   const limit = toPositiveInt(req.query.limit, 10, 100);
   const q = typeof req.query.q === "string" ? req.query.q.trim().toLowerCase() : "";
 
+  const { category, available, sort } = req.query;
+
   const data = await getStore().read();
+  const byDate = (a, b) => a.startTime.localeCompare(b.startTime) || a.id.localeCompare(b.id);
   const matches = data.events
+    .map((e) => resourceView(data, e))
     .filter((e) => [e.name, e.location, e.description].some((text) => text.toLowerCase().includes(q)))
-    .sort((a, b) => a.startTime.localeCompare(b.startTime) || a.id.localeCompare(b.id));
+    .filter((e) => !category || e.category === category)
+    .filter((e) => available !== "true" || e.availableSeats > 0)
+    .sort((a, b) => (sort === "seats" ? b.availableSeats - a.availableSeats : 0) || byDate(a, b));
   const total = matches.length;
   res.json({
-    data: matches.slice((page - 1) * limit, page * limit).map((e) => resourceView(data, e)),
+    data: matches.slice((page - 1) * limit, page * limit),
     meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
   });
 });

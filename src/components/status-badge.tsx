@@ -1,12 +1,12 @@
 import type { BookingStatus } from "@/lib/types";
 
 const styles: Record<BookingStatus, string> = {
-  pending: "bg-amber-100 text-amber-950",
-  confirmed: "bg-green-100 text-green-950",
-  completed: "bg-indigo-100 text-indigo-950",
-  cancelled: "bg-slate-200 text-slate-800",
+  pending: "bg-wait-soft text-wait",
+  confirmed: "bg-good-soft text-good",
+  completed: "bg-calm-soft text-calm",
+  cancelled: "bg-seat-free text-muted",
 };
 
 export function StatusBadge({ status }: { status: BookingStatus }) {
-  return <span className={`rounded px-2 py-0.5 text-sm font-semibold capitalize ${styles[status]}`}>{status}</span>;
+  return <span className={`rounded-md px-2 py-0.5 text-sm font-semibold capitalize ${styles[status]}`}>{status}</span>;
 }

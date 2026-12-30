@@ -2,6 +2,8 @@
 const { randomUUID } = require("node:crypto");
 const { ApiError } = require("./errors");
 
+const CATEGORIES = ["talk", "workshop", "competition", "career", "community"];
+
 // new status -> statuses it may come from. Nothing leads back to an earlier status.
 const ALLOWED_FROM = {
   confirmed: ["pending"],
@@ -59,4 +61,4 @@ function moveBooking(data, { id, status, student }) {
   return booking;
 }
 
-module.exports = { ALLOWED_FROM, availableSeats, findEvent, moveBooking, reserve, reservedSeats };
+module.exports = { ALLOWED_FROM, CATEGORIES, availableSeats, findEvent, moveBooking, reserve, reservedSeats };

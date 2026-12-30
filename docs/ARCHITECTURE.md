@@ -53,6 +53,7 @@ erDiagram
   EVENT {
     string id PK
     string name
+    string category "one of five"
     string description
     string location
     date startTime
@@ -134,8 +135,8 @@ sequenceDiagram
 |---|---|---|---|
 | `/`, `/login`, `/forbidden` | CDN | until the next deployment | deployment |
 | `/resources/[id]` | Next.js ISR | 60 seconds | time, or `revalidatePath` after a booking, a cancellation or a status change |
-| `/resources`, `/staff`, `/api/*` | not cached | | |
-| My reservations, event choices | TanStack Query in the browser | fresh for 10 seconds | every mutation invalidates both |
+| `/resources`, `/staff`, `/api/*` | not cached. An open `/staff` renders again every 30 seconds | | |
+| My reservations, live seats | TanStack Query in the browser | asked again every 20 seconds while the tab is visible | every mutation invalidates both |
 
 If the API is down, `/`, `/login` and the already built event pages keep working. The other pages show an error with a "Try again" button, and `/api/health` returns 503.
 

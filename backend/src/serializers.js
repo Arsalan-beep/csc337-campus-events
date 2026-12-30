@@ -2,14 +2,18 @@
 const { availableSeats, findEvent } = require("./booking-rules");
 const { findUser } = require("./users");
 
-const resourceView = (data, event) => ({ ...event, availableSeats: availableSeats(data, event) });
+const resourceView = (data, event) => ({
+  category: "community", // for events saved before categories existed
+  ...event,
+  availableSeats: availableSeats(data, event),
+});
 
 function bookingView(data, booking, { withStudent = false } = {}) {
-  const { name, location, startTime, endTime } = findEvent(data, booking.eventId);
+  const { name, category, location, startTime, endTime } = resourceView(data, findEvent(data, booking.eventId));
   return {
     id: booking.id,
     resourceId: booking.eventId,
-    resource: { name, location, startTime, endTime },
+    resource: { name, category, location, startTime, endTime },
     seats: booking.seats,
     status: booking.status,
     createdAt: booking.createdAt,

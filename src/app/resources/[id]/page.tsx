@@ -2,8 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { SeatBar } from "@/components/resource-card";
+import { Countdown } from "@/components/countdown";
+import { EventBooking, LiveSeats } from "@/components/event-booking";
+import { Poster } from "@/components/poster";
+import { ShareButton } from "@/components/share-button";
 import { api, ApiError } from "@/lib/api";
+import { calendarLink } from "@/lib/calendar";
+import { categoryStyle } from "@/lib/categories";
 import { formatDate, formatTimeRange } from "@/lib/format";
 import type { Page, Resource } from "@/lib/types";
 
@@ -44,33 +49,43 @@ export default async function ResourcePage({ params }: Props) {
 
   return (
     <article>
-      <Link href="/resources" className="text-brand underline underline-offset-4">
+      <Link href="/resources" className="link">
         All events
       </Link>
-      <h1 className="mt-4 max-w-3xl text-3xl font-bold tracking-tight sm:text-4xl">{event.name}</h1>
-
-      <div className="mt-8 grid items-start gap-8 md:grid-cols-[1fr_20rem]">
+      <div className="mt-4 grid items-start gap-8 lg:grid-cols-[1fr_24rem]">
         <div>
-          <p className="max-w-prose text-lg">{event.description}</p>
+          <Poster seed={event.name} category={event.category} className="h-48 w-full rounded-xl sm:h-72" />
+          <h1 className="mt-6 text-4xl font-bold tracking-tight sm:text-5xl">{event.name}</h1>
+          <p className="mt-3 text-lg font-semibold text-muted">
+            <Countdown to={event.startTime} />
+          </p>
+          <p className="mt-5 max-w-prose text-lg">{event.description}</p>
           <dl className="mt-8 grid max-w-prose grid-cols-[6rem_1fr] gap-y-3">
             <dt className="text-muted">Date</dt>
-            <dd>{formatDate(event.startTime)}</dd>
+            <dd className="font-semibold">{formatDate(event.startTime)}</dd>
             <dt className="text-muted">Time</dt>
-            <dd>{formatTimeRange(event.startTime, event.endTime)}</dd>
+            <dd className="font-semibold">{formatTimeRange(event.startTime, event.endTime)}</dd>
             <dt className="text-muted">Place</dt>
-            <dd>{event.location}</dd>
+            <dd className="font-semibold">{event.location}</dd>
+            <dt className="text-muted">Category</dt>
+            <dd>
+              <Link href={`/resources?category=${event.category}`} className="link">
+                {categoryStyle[event.category].label}
+              </Link>
+            </dd>
           </dl>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href={calendarLink(event)} download={`${event.id}.ics`} className="btn btn-quiet">
+              Add to calendar
+            </a>
+            <ShareButton title={event.name} />
+          </div>
         </div>
-        <aside className="panel">
-          <h2 className="text-lg font-semibold">Seats</h2>
-          <SeatBar available={event.availableSeats} total={event.totalSeats} />
-          {event.availableSeats > 0 ? (
-            <Link href={`/dashboard?resourceId=${event.id}`} className="btn btn-primary mt-5 w-full">
-              Reserve seats
-            </Link>
-          ) : (
-            <p className="mt-4 text-muted">Seats come back when somebody cancels, so check again later.</p>
-          )}
+        <aside className="grid gap-4 lg:sticky lg:top-20">
+          <div className="panel pt-2 sm:pt-3">
+            <LiveSeats resource={event} />
+          </div>
+          <EventBooking resourceId={event.id} />
         </aside>
       </div>
     </article>

@@ -1,8 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { toast } from "sonner";
 import { fetchJson } from "@/lib/fetch-json";
 import type { Booking, BookingStatus } from "@/lib/types";
 
@@ -19,34 +18,29 @@ const NEXT: Record<BookingStatus, { status: BookingStatus; label: string }[]> = 
   cancelled: [],
 };
 
-export function StaffActions({ bookingId, status }: { bookingId: string; status: BookingStatus }) {
-  const router = useRouter();
-  const [refreshing, startTransition] = useTransition();
+export function StaffActions({ booking, onChanged }: { booking: Booking; onChanged: () => void }) {
   const change = useMutation({
-    mutationFn: (next: BookingStatus) =>
-      fetchJson<Booking>(`/api/staff/bookings/${bookingId}/status`, { method: "PATCH", body: { status: next } }),
-    onSettled: () => startTransition(() => router.refresh()), // reload the table from the server
+    mutationFn: (status: BookingStatus) =>
+      fetchJson<Booking>(`/api/staff/bookings/${booking.id}/status`, { method: "PATCH", body: { status } }),
+    onSuccess: ({ status }) => toast.success(`${booking.student?.name}: ${status}`),
+    onError: (error) => toast.error(error.message),
+    onSettled: onChanged,
   });
 
-  if (NEXT[status].length === 0) return <span className="text-sm text-muted">Finished</span>;
+  if (NEXT[booking.status].length === 0) return <span className="text-sm text-muted">Finished</span>;
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      {NEXT[status].map((action) => (
+    <div className="flex gap-2">
+      {NEXT[booking.status].map(({ status, label }) => (
         <button
-          key={action.status}
+          key={status}
           type="button"
-          onClick={() => change.mutate(action.status)}
-          disabled={change.isPending || refreshing}
-          className="btn btn-quiet px-3 text-sm"
+          onClick={() => change.mutate(status)}
+          disabled={change.isPending}
+          className={`btn min-h-10 px-3 text-sm ${status === "cancelled" ? "btn-quiet" : "btn-primary"}`}
         >
-          {action.label}
+          {label}
         </button>
       ))}
-      {change.isError && (
-        <p role="alert" className="w-full text-sm text-red-800">
-          {change.error.message}
-        </p>
-      )}
     </div>
   );
 }

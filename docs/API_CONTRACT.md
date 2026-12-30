@@ -7,7 +7,7 @@ Rows marked **exam** are the contract from the exam paper. The others come from 
 | Method | URI | Who | Success | Errors | |
 |---|---|---|---|---|---|
 | POST | `/auth/login` | public | 200 | 401, 422 | **exam** |
-| GET | `/resources?page=&limit=&q=` | public | 200 | | **exam** |
+| GET | `/resources?page=&limit=&q=` | public | 200 | | **exam**, plus optional `category`, `available=true`, `sort=seats` |
 | GET | `/resources/:id` | public | 200 | 404 | **exam** |
 | POST | `/bookings` | student | 201 | 401, 403, 404, **409**, 422 | **exam** |
 | GET | `/bookings/mine` | student | 200 | 401, 403 | **exam** |
@@ -58,6 +58,7 @@ Another student's reservation returns 404, not 403, so its existence is not reve
     {
       "id": "...",
       "name": "Git and GitHub Basics",
+      "category": "workshop",
       "description": "...",
       "location": "Computer Lab 2",
       "startTime": "2027-03-03T04:00:00.000Z",
@@ -70,7 +71,7 @@ Another student's reservation returns 404, not 403, so its existence is not reve
 }
 ```
 
-`GET /resources/:id` returns one such object.
+`GET /resources/:id` returns one such object. `category` is `talk`, `workshop`, `competition`, `career` or `community`. `POST` and `PUT /resources` take the same fields without `id` and `availableSeats`.
 
 **POST /bookings**
 
@@ -82,7 +83,7 @@ Another student's reservation returns 404, not 403, so its existence is not reve
 {
   "id": "...",
   "resourceId": "...",
-  "resource": { "name": "Git and GitHub Basics", "location": "Computer Lab 2", "startTime": "...", "endTime": "..." },
+  "resource": { "name": "Git and GitHub Basics", "category": "workshop", "location": "Computer Lab 2", "startTime": "...", "endTime": "..." },
   "seats": 2,
   "status": "pending",
   "createdAt": "..."

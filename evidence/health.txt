@@ -4,7 +4,7 @@ $ curl -i http://localhost:3000/api/health
 HTTP/1.1 200 OK
 cache-control: no-store
 
-{"status":"healthy","uptime":14,"timestamp":"2026-12-30T19:13:47.713Z","dependencies":{"api":"up"}}
+{"status":"healthy","uptime":25,"timestamp":"2026-12-30T19:34:43.258Z","dependencies":{"api":"up"}}
 
 
 API stopped:
@@ -13,5 +13,5 @@ $ curl -i http://localhost:3000/api/health
 HTTP/1.1 503 Service Unavailable
 cache-control: no-store
 
-{"status":"unhealthy","uptime":16,"timestamp":"2026-12-30T19:13:49.231Z","dependencies":{"api":"down"}}
+{"status":"unhealthy","uptime":27,"timestamp":"2026-12-30T19:34:44.773Z","dependencies":{"api":"down"}}
 
